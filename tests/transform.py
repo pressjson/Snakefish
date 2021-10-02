@@ -7,7 +7,10 @@ def to_lowercase(old):
     return {"x":old["X"], "y":old["Y"]}
 
 def transform_json(json_text, boardwidth, boardheight):
-    transform(json.loads(json_text), int(boardwidth), int(boardheight))
+    boardstate = json.loads(json_text)
+    if "Type" in boardstate and "Data" in boardstate:
+        boardstate = boardstate["Data"]
+    transform(boardstate, int(boardwidth), int(boardheight))
 
 def transform(boardstate, boardwidth = 11, boardheight = 11):
     move = {}
