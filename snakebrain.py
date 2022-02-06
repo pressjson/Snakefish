@@ -71,7 +71,6 @@ def avoid_walls(future_head, board_width, board_height):
     result = True
 
     if is_wrapped():
-        print ("it's a wrap") 
         return True
 
     x = int(future_head["x"])
