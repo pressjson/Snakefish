@@ -32,7 +32,7 @@ class Battlesnake(object):
             "author": "altersaddle",  
             "color": "#306488", "head": "tongue", "tail": "sharp",  # Untimely Neglected Wearable
             #"color": "#ebae34", "head": "football", "tail": "coffee",  # Hot Soup
-            #"version": "Soupy",
+            "version": "unwinder",
         }
 
     @cherrypy.expose
