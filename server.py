@@ -30,9 +30,10 @@ class Battlesnake(object):
         return {
             "apiversion": "1",
             "author": "altersaddle",  
-            "color": "#306448",  # TODO: create function to generate
-            "head": "tongue",  # TODO: Personalize
-            "tail": "sharp",  # TODO: Personalize
+            "color": "#ebae34",  # TODO: create function to generate
+            "head": "football",  # TODO: Personalize
+            "tail": "coffee",  # TODO: Personalize
+            "version": "Soupy",
         }
 
     @cherrypy.expose
@@ -66,7 +67,7 @@ class Battlesnake(object):
 
         # Choose a direction to move in
         possible_moves = ["up", "down", "left", "right"]
-
+        snakebrain.set_globals(data['game'], data['board'])
         safe_moves = snakebrain.get_safe_moves(possible_moves, body, data["board"])
         safe_time = time.perf_counter() - begin_time
         #pr = cProfile.Profile()
@@ -78,11 +79,11 @@ class Battlesnake(object):
     
         move = random.choice(possible_moves)
 
-        if smart_moves:
+        if smart_moves: #and random.uniform(0.0, 1.0) > 0.7 and self.turn < 10:
             self.log (f"Smart! {smart_moves}")
             move = random.choice(smart_moves)
 
-        elif safe_moves:
+        elif safe_moves: #and random.uniform(0.0, 1.0) > 0.03:
             self.log (f"Safe! {safe_moves}")
             move = random.choice(safe_moves)
 
@@ -131,7 +132,7 @@ class Battlesnake(object):
 
 if __name__ == "__main__":
     server = Battlesnake()
-    cherrypy.config.update({"server.thread.pool": 10})
+#    cherrypy.config.update({"server.thread.pool": 11})
     cherrypy.config.update({"server.socket_host": "0.0.0.0"})
     cherrypy.config.update(
         {"server.socket_port": int(os.environ.get("PORT", "8080")),}

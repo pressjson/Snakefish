@@ -1,6 +1,20 @@
 import time
 
 MOVE_LOOKUP = {"left":-1, "right": 1, "up": 1, "down":-1}
+_game = None
+_board = None
+
+def set_globals(game, board):
+    global _game
+    global _board
+    if _game is None:
+        _game = game
+    if _board is None:
+        _board = board
+
+def is_wrapped():
+    return _game and 'ruleset' in _game and _game['ruleset'] and _game['ruleset'] == 'wrapped'
+
 
 def get_next(current_head, next_move):
     """
@@ -15,6 +29,17 @@ def get_next(current_head, next_move):
     elif next_move in ["up", "down"]:
         future_head["y"] = current_head["y"] + MOVE_LOOKUP[next_move]
 
+    if _game and _board:
+        if _game['ruleset'] == 'wrapped':
+            if future_head["x"] <= -1:
+                future_head["x"] = _board["width"]-1
+            if future_head["x"] >= _board["width"]:
+                future_head["x"] = 0
+            if future_head["y"] <= -1:
+                future_head["y"] = _board["height"] - 1
+            if future_head["y"] >= _board["height"]:
+                future_head["y"] = 0
+
     return future_head
 
 def get_all_moves(coord):
@@ -25,7 +50,7 @@ def get_reverse(move):
     reverse_moves = {"left":"right","right":"left","up":"down","down":"up"}
     return reverse_moves[move]
 
-def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = None):
+def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = None, game = None):
 
     safe_moves = []
     
@@ -44,6 +69,10 @@ def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = No
 
 def avoid_walls(future_head, board_width, board_height):
     result = True
+
+    if is_wrapped():
+        print ("it's a wrap") 
+        return True
 
     x = int(future_head["x"])
     y = int(future_head["y"])
@@ -79,26 +108,36 @@ def avoid_hazards(future_head, hazards):
     # Convenience method
     return not future_head in hazards
 
+def get_shortest_distance(start_coord, end_coord):
+    choices = []
+    choices.append(abs(end_coord["x"] - start_coord["x"]) + abs(end_coord["y"] - start_coord["y"]))
+    if is_wrapped():
+        choices.append(abs(end_coord["x"] + _board["width"] - start_coord["x"]) + abs(end_coord["y"] - start_coord["y"]))
+        choices.append(abs(end_coord["x"] - start_coord["x"]) + abs(end_coord["y"] + _board["height"] - start_coord["y"]))
+        choices.append(abs(end_coord["x"] + _board["width"] - start_coord["x"]) + abs(end_coord["y"] + _board["height"] - start_coord["y"]))
+        print(choices)
+    return min(choices)
+
 def get_minimum_moves(start_coord, targets):
     # This could probably be a lambda but I'm not that smart
     steps = []
     for coord in targets:
-        steps.append(abs(coord["x"] - start_coord["x"]) + abs(coord["y"] - start_coord["y"]))
+        steps.append(get_shortest_distance(start_coord, coord))
     return min(steps)
 
 def get_closest_enemy_head_distance(head_coord, other_snakes):
     steps = [100]
     for snake in other_snakes:
-        steps.append(abs(snake["head"]["x"] - head_coord["x"]) + abs(snake["head"]["y"] - head_coord["y"]))
+        steps.append(get_shortest_distance(head_coord, snake['head']))
     return min(steps)
 
 def get_closest_enemy(head_coord, other_snakes):
-    retval = []
+    close_snakes = []
     distance = get_closest_enemy_head_distance(head_coord, other_snakes)
     for snake in other_snakes:
-        if abs(snake["head"]["x"] - head_coord["x"]) + abs(snake["head"]["y"] - head_coord["y"]) == distance:
-            retval.append(snake)
-    return retval
+        if get_shortest_distance(head_coord, snake['head']) == distance:
+            close_snakes.append(snake)
+    return close_snakes
 
 def get_body_segment_count(coord, move, snakes):
     retval = 0
@@ -153,8 +192,10 @@ def line_to_safety(direction, start, board):
     # either straight into a wall or into the safe zone
     retval = 0
     next_coord = get_next(start, direction)
-    while next_coord in board["hazards"] and avoid_walls(next_coord, board["width"], board["height"]):
+    explored = []
+    while next_coord in board["hazards"] and avoid_walls(next_coord, board["width"], board["height"]) and next_coord not in explored:
         next_coord = get_next(next_coord, direction)
+        explored.append(next_coord)
         retval += 1
     if not avoid_walls(next_coord, board["width"], board["height"]):
         retval += max([board["width"], board["height"]]) + 1
@@ -186,6 +227,9 @@ def steps_to_safety(direction, start, board):
     return len(escape_route) + extra_cost
 
 def at_wall(coord, board):
+    if _game and 'ruleset' in _game and _game['ruleset'] and _game['ruleset'] == 'wrapped':
+        # can't be at wall in wrapped mode
+        return False
     """ Return true if coord is at outer edge of board """
     return coord["x"] <= 0 or coord["y"] <= 0 or coord["x"] >= board["width"] - 1 or coord["y"] >= board["height"] - 1
 
@@ -301,7 +345,10 @@ def can_squeeze(body, space):
             print(f'Shared coord: {coord}')
     return body[-1] in space
 
-def get_smart_moves(possible_moves, body, board, my_snake):
+def get_smart_moves(possible_moves, body, board, my_snake, game = None):
+    if game:
+        game_obj = game
+    board_obj = board
     # the main function of the snake - choose the best move based on the information available
     begin_time = time.perf_counter()
     smart_moves = []
@@ -316,6 +363,7 @@ def get_smart_moves(possible_moves, body, board, my_snake):
         squadmates = [snake for snake in other_snakes if snake["squad"] == my_snake["squad"]]
     else:
         enemy_snakes = other_snakes
+        #enemy_snakes = []
     safe_moves = get_safe_moves(possible_moves, body, board, squadmates, my_snake)
 
     tron_mode = len(board['food']) + sum([snake['length'] for snake in board['snakes']]) >= board['width'] * board['height']
@@ -336,7 +384,8 @@ def get_smart_moves(possible_moves, body, board, my_snake):
     hazard_step = {}
     choke_points = {}
 
-    hunger_threshold = board['width'] + board['height'] + my_snake['length'] / 2 
+    #hunger_threshold = board['width'] + board['height'] + my_snake['length'] / 2 
+    hunger_threshold = board['width'] + my_snake['length'] / 2
     enemy_offset = {}
 
     for snake in enemy_snakes:
@@ -363,6 +412,7 @@ def get_smart_moves(possible_moves, body, board, my_snake):
         next_explore = []
         # start at 1 because snakes move forward
         explore_step = 1
+        health_cost = 0
         eating_offset = 0
         squeeze_offset[guess] = 0
         food_step[guess] = {}
@@ -375,12 +425,16 @@ def get_smart_moves(possible_moves, body, board, my_snake):
                 squeeze_offset[guess] += 1
             if len(explore_edge) == 0 and guess not in dead_ends:
                 dead_ends[guess] = explore_step
-            print(f"Step {explore_step} exploring {explore_edge}")
+            print(f"Step {explore_step} exploring {len(explore_edge)} cell {health_cost} cost")
             for explore in explore_edge:
+                health_cost += 1
+                if explore in board['hazards']:
+                    health_cost += 14
                 if explore in board['food']:
                     eating_offset += 1
                     print(f'found food going {guess} at {hash_coord(explore)}, {explore_step - 1}')
                     food_step[guess][hash_coord(explore)] = explore_step - 1
+                    health_cost -= 100
                 safe = get_safe_moves(all_moves, [explore], board, squadmates, my_snake)
                 for safe_move in safe:
                     guess_coord_next = get_next(explore, safe_move)
@@ -482,7 +536,7 @@ def get_smart_moves(possible_moves, body, board, my_snake):
         if not eating_snakes and snake['id'] in collision_targets:
             print(f'{snake["name"]} could be def-eated, they are {collision_targets[snake["id"]]} away')
             collisions = {}
-            min_turns = collision_targets[snake['id']] / 2
+            min_turns = int(collision_targets[snake['id']] / 2)
             steps_towards_enemy = get_moves_toward(my_snake['head'], snake['head'])
             if min_turns <= 4:
                 enemy_possible_positions = get_future_head_positions(snake['body'], min_turns, board)
@@ -606,11 +660,11 @@ def get_smart_moves(possible_moves, body, board, my_snake):
         print(f"choke avoid smart: {smart_moves} choke: {choke_moves} squeeze: {squeeze_offset} exits: {choke_points}")
         # if it's more than half our body away, we can turn around before we get cut off
         # subtract two because both snakes could move closer together
-        temp_chokes = [move for move in choke_moves.keys() if choke_moves[move] - squeeze_offset[move] < my_snake['length'] / 2]
+        temp_chokes = [move for move in choke_moves.keys() if choke_moves[move] - squeeze_offset[move] < my_snake['length'] / 2 + 1]
         temp_moves = [move for move in smart_moves if move not in temp_chokes]
         if temp_moves:
             smart_moves = temp_moves
-            print(f"Avoiding choke moves: {choke_moves}, now considering {smart_moves}")
+            print(f"choke moves: {choke_moves}, squeeze_offset: {squeeze_offset}, now considering {smart_moves}")
 
     if not smart_moves and my_snake['head'] not in board['hazards']:
         # What if we try to chase our tail
