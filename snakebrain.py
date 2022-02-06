@@ -13,7 +13,7 @@ def set_globals(game, board):
         _board = board
 
 def is_wrapped():
-    return _game and 'ruleset' in _game and _game['ruleset'] and _game['ruleset'] == 'wrapped'
+    return _game and 'ruleset' in _game and _game['ruleset'] and _game['ruleset']['name'] == 'wrapped'
 
 
 def get_next(current_head, next_move):
@@ -50,7 +50,7 @@ def get_reverse(move):
     reverse_moves = {"left":"right","right":"left","up":"down","down":"up"}
     return reverse_moves[move]
 
-def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = None, game = None):
+def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = None):
 
     safe_moves = []
     
@@ -344,10 +344,7 @@ def can_squeeze(body, space):
             print(f'Shared coord: {coord}')
     return body[-1] in space
 
-def get_smart_moves(possible_moves, body, board, my_snake, game = None):
-    if game:
-        game_obj = game
-    board_obj = board
+def get_smart_moves(possible_moves, body, board, my_snake):
     # the main function of the snake - choose the best move based on the information available
     begin_time = time.perf_counter()
     smart_moves = []
