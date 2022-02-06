@@ -9,7 +9,7 @@ It is designed to be:
 
 It has code to:
 
-- Avoid the edges of the map.
+- Avoid the edges of the map, unless the game mode is wrapped.
 - Avoid collisions with other snakes on the board.
 - Avoid entering spaces too small to fit, unless space would be vacated by exiting snake bodies.
 - Avoid hazard spaces unless it's where our food is.
@@ -25,7 +25,7 @@ It has code to:
 
 ### Next steps
 
-- Improve hazard code to reduce time spent in hazards.
+- Improve hazard code to reduce time spent in hazards, or pathfind food through hazards.
 - Unit and regression tests.
 - Improve logic to prioritize survival, then advantages, then wins.
 

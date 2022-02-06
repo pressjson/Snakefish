@@ -12,7 +12,7 @@ import cherrypy
 import cProfile
 
 """
-This is a simple Battlesnake server written in Python.
+This is a Battlesnake server written in Python.
 For instructions see https://github.com/BattlesnakeOfficial/starter-snake-python/README.md
 """
 
@@ -30,10 +30,9 @@ class Battlesnake(object):
         return {
             "apiversion": "1",
             "author": "altersaddle",  
-            "color": "#ebae34",  # TODO: create function to generate
-            "head": "football",  # TODO: Personalize
-            "tail": "coffee",  # TODO: Personalize
-            "version": "Soupy",
+            "color": "#306488", "head": "tongue", "tail": "sharp",  # Untimely Neglected Wearable
+            #"color": "#ebae34", "head": "football", "tail": "coffee",  # Hot Soup
+            #"version": "Soupy",
         }
 
     @cherrypy.expose
