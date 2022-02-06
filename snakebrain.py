@@ -30,7 +30,7 @@ def get_next(current_head, next_move):
         future_head["y"] = current_head["y"] + MOVE_LOOKUP[next_move]
 
     if _game and _board:
-        if _game['ruleset'] == 'wrapped':
+        if _game['ruleset']['name'] == 'wrapped':
             if future_head["x"] <= -1:
                 future_head["x"] = _board["width"]-1
             if future_head["x"] >= _board["width"]:
