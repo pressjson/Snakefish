@@ -30,7 +30,7 @@ class Battlesnake(object):
         return {
             "apiversion": "1",
             "author": "altersaddle",  
-            "color": "#306488", "head": "tongue", "tail": "sharp",  # Untimely Neglected Wearable
+            "color": "#306448", "head": "tongue", "tail": "sharp",  # Untimely Neglected Wearable
             #"color": "#ebae34", "head": "football", "tail": "coffee",  # Hot Soup
             "version": "unwinder",
         }
