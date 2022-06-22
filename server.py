@@ -32,7 +32,7 @@ class Battlesnake(object):
             "author": "altersaddle",  
             "color": "#306488", "head": "tongue", "tail": "sharp",  # Untimely Neglected Wearable
             #"color": "#ebae34", "head": "football", "tail": "coffee",  # Hot Soup
-            #"version": "Soupy",
+            "version": "unwinder",
         }
 
     @cherrypy.expose
@@ -88,7 +88,7 @@ class Battlesnake(object):
 
         total_time = time.perf_counter() - begin_time
         self.log(f"MOVE: {move} parse_time {parse_time} safe_time {safe_time} smart_time {smart_time} total_time {total_time}")
-        return {"move": move}
+        return {"move": move, "shout":f'wrap {snakebrain.is_wrapped()}'}
 
     @cherrypy.expose
     @cherrypy.tools.json_in()
