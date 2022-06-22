@@ -28,6 +28,7 @@ It has code to:
 - Improve hazard code to reduce time spent in hazards, or pathfind food through hazards.
 - Unit and regression tests.
 - Improve logic to prioritize survival, then advantages, then wins.
+- Fix the wrapping code to work in competitions
 
 ### Possible refactoring
 
