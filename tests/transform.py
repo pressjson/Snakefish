@@ -17,7 +17,7 @@ def transform(boardstate, boardwidth = 11, boardheight = 11):
     board = {}
     snake_names = ['Untimely Neglected Wearable', 'Untimely Neglected Embedded Device', 'Snakeberry Pi', 'Hot Soup']
 
-    move["game"] = {"id":"transform", "timeout": 500, "ruleset":{"name":"wrapped"}}
+    move["game"] = {"id":"transform", "timeout": 500, "ruleset":{"name":"wrapped", "settings":{"hazardDamagePerTurn":100}}}
     move["turn"] = boardstate["Turn"]
     board["snakes"] = []
     board["width"] = boardwidth

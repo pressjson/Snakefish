@@ -65,6 +65,12 @@ def get_safe_moves(possible_moves, body, board, squadmates = None, my_snake = No
             for snake in squadmates:
                 if guess_coord in snake["body"][1:] and guess_coord not in my_snake["body"][:-1]:
                     safe_moves.append(guess)
+        # special case for deadly hazards
+        if _game and _game['ruleset'] and _game['ruleset']['settings'] and _game['ruleset']['settings']['hazardDamagePerTurn']:
+            hazard_damage = _game['ruleset']['settings']['hazardDamagePerTurn']
+            if guess_coord in board['hazards'] and my_snake and hazard_damage > my_snake['health']:
+                while guess in safe_moves:
+                    safe_moves.remove(guess) 
     return safe_moves
 
 def avoid_walls(future_head, board_width, board_height):
@@ -227,7 +233,6 @@ def steps_to_safety(direction, start, board):
 
 def at_wall(coord, board):
     if _game and 'ruleset' in _game and _game['ruleset'] and _game['ruleset'] == 'wrapped':
-        # can't be at wall in wrapped mode
         return False
     """ Return true if coord is at outer edge of board """
     return coord["x"] <= 0 or coord["y"] <= 0 or coord["x"] >= board["width"] - 1 or coord["y"] >= board["height"] - 1
@@ -363,6 +368,9 @@ def get_smart_moves(possible_moves, body, board, my_snake):
     safe_moves = get_safe_moves(possible_moves, body, board, squadmates, my_snake)
 
     tron_mode = len(board['food']) + sum([snake['length'] for snake in board['snakes']]) >= board['width'] * board['height']
+    hazard_cost = 14
+    if _game and _game['ruleset'] and _game['ruleset']['settings'] and _game['ruleset']['settings']['hazardDamagePerTurn']:
+        hazard_cost = _game['ruleset']['settings']['hazardDamagePerTurn']
 
     # enemy_threats = [snake for snake in other_snakes if snake["length"] >= my_sname["length"]]
     eating_snakes = []
@@ -425,7 +433,7 @@ def get_smart_moves(possible_moves, body, board, my_snake):
             for explore in explore_edge:
                 health_cost += 1
                 if explore in board['hazards']:
-                    health_cost += 14
+                    health_cost += hazard_cost
                 if explore in board['food']:
                     eating_offset += 1
                     print(f'found food going {guess} at {hash_coord(explore)}, {explore_step - 1}')
