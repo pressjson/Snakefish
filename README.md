@@ -1,6 +1,6 @@
 # Snakefish
 
-It's [[https://stockfishchess.org/][Stockfish]], but for Battlesnake!
+It's (Stockfish)[https://stockfishchess.org/], but for Battlesnake!
 
 The only relevant file here is `snakefish.py`. Everything else is an artifact from other attempts, the previous repo, etc.
 
@@ -22,7 +22,7 @@ It chooses the move that maximizes both its own and the opponents score, because
 
 ## Why did it lose?
 
-I did not have enough time to set up an arena of four Snakefish opponents fighting each other, or Snakefish versus other snakes on [[https://github.com/BattlesnakeOfficial/awesome-battlesnake][awesome-battlesnake]] to have parameter fine-tuning, simulating thousands and thousands of games.
+I did not have enough time to set up an arena of four Snakefish opponents fighting each other, or Snakefish versus other snakes on (awesome-battlesnake)[https://github.com/BattlesnakeOfficial/awesome-battlesnake] to have parameter fine-tuning, simulating thousands and thousands of games.
 
 Also, most of my deaths were because of compute times. Snakefish would sometimes time out of compute, resulting in a default `/move` that resulted in a bad move, such as into another snake or the wall or itself. Snakefish reserves 150ms for Cloudflare to send a response to the server, but sometimes it would take longer. Most responses took 400-450 milliseconds to get back to the server, but the occasional 500 timeout would occur. Unfortunately, there is no way to predict when it will happen.
 
